@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols, ranked by implied launch value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="radar-dot" aria-hidden="true"></span>
+    <div><h1>TOKEN RADAR</h1>
+    <p class="sub">Which pre-token protocol is worth farming next — and what to do about it</p></div>
+  </div>
+  <div class="meta" id="meta"></div>
+</header>
+
+<section class="stats" id="stats" aria-label="Board facts"></section>
+
+<nav class="controls">
+  <input id="q" type="search" placeholder="Search name, slug, category or chain…" aria-label="Search">
+  <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+  <select id="chain" aria-label="Chain"><option value="">All chains</option></select>
+  <div class="tabs" role="tablist">
+    <button data-tab="board" role="tab" aria-selected="true">Pre-token board</button>
+    <button data-tab="groups" role="tab" aria-selected="false">By category</button>
+    <button data-tab="live" role="tab" aria-selected="false">Live tokens</button>
+    <button data-tab="excluded" role="tab" aria-selected="false">Excluded &amp; notes</button>
+  </div>
+</nav>
+
+<main>
+  <section id="view-board" class="view">
+    <p class="hint" id="board-hint"></p>
+    <table id="board">
+      <thead><tr>
+        <th data-k="rank">#</th><th data-k="name">Protocol</th><th data-k="category">Category</th>
+        <th>Chains</th><th data-k="tvl_usd">TVL</th><th data-k="change_7d">7d</th>
+        <th data-k="age_days">Age</th><th data-k="multiple">Multiple</th>
+        <th data-k="implied_value_usd">Implied launch value</th><th>Token</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="foot" id="board-foot"></p>
+  </section>
+
+  <section id="view-groups" class="view" hidden>
+    <p class="hint">Same board, grouped: the top five per category, so one big category cannot hog the eye. Values are the same implied launch values as the board.</p>
+    <div id="groups"></div>
+  </section>
+
+  <section id="view-live" class="view" hidden>
+    <p class="hint">Tokens that already trade, by market cap. They are not ranked for a launch — they are the calibration set the model learns its multiples from, shown here so the multiples can be checked.</p>
+    <table id="live-table">
+      <thead><tr><th>#</th><th>Token</th><th>Protocol</th><th>Category</th><th>TVL</th><th>7d</th><th>Market cap</th><th>mcap / TVL</th></tr></thead>
+      <tbody id="live-rows"></tbody>
+    </table>
+  </section>
+
+  <section id="view-excluded" class="view" hidden>
+    <h2>Left out of the board — on purpose</h2>
+    <p class="hint">A wrapped, staked or bridged product of a token that already trades is not a protocol still waiting for a launch of its own. These pre-token protocols were excluded by the snapshot's own rules, with the reason each time.</p>
+    <table><thead><tr><th>Protocol</th><th>Category</th><th>TVL</th><th>Reason</th></tr></thead><tbody id="excluded-rows"></tbody></table>
+    <h2>Above the floor, not on the watchlist — and not ranked</h2>
+    <p class="hint">These record no token and sit above the $50M floor, yet the official watchlist leaves them out. The snapshot carries no parent-protocol field, so the reason cannot be verified from it — it may be a parent protocol. They are listed, not ranked, and the gap is stated rather than guessed.</p>
+    <table><thead><tr><th>Protocol</th><th>Category</th><th>TVL</th><th>Note</th></tr></thead><tbody id="gray-rows"></tbody></table>
+  </section>
+
+  <section class="method" id="method">
+    <h2>How the number is made</h2>
+    <p><strong>implied = TVL × category multiple × growth × maturity × scale.</strong>
+    The multiple is the median market-cap / TVL of the live tokens already trading in the same category (tokens deduplicated by ticker; a token's TVL is the sum of every version that carries it). A category needs at least 3 live tokens to set its own multiple; otherwise the global median is used and the row says so. Growth is the 7-day TVL change, log-compressed so a single noisy week cannot dominate. Maturity is an inverted-U over tracked age — newest and oldest both discount, about 540 days scores highest. Scale is a small multi-chain bonus, at most +10%.</p>
+    <p>Every row shows an interval, not a false point: the low and high ends come from the category's p25 and p75 multiples. The page recomputes every row from the same formula and flags any row that does not match the board file.</p>
+    <div id="calibration"></div>
+    <p class="honest">Honest limits, stated plainly: the snapshot records no token for these protocols — it does not prove they have none. It carries no points program, no fee or user numbers, and no lock or claim mechanics, so no farm step invents one. Where the snapshot is silent, the step says so.</p>
+  </section>
+</main>
+
+<aside id="detail" class="drawer" hidden aria-label="Protocol detail"></aside>
+
+<footer><p>Built from the sealed DefiLlama snapshot only — every number on this page traces to it. Model radar-2.</p></footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
